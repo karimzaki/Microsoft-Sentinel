@@ -1,6 +1,10 @@
 # Health and coverage queries
 
-> A quiet SIEM is either safe or broken. Prove which.
+> Five queries that check whether your monitoring is still working.
+
+## In plain words
+
+Five queries that check Sentinel itself: which logs cost the most, which servers stopped sending data, and how late data arrives. Run them every week.
 
 | Query | Use it |
 |---|---|

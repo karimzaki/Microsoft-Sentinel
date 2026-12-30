@@ -1,6 +1,12 @@
 # Rule engineering
 
-> Name the rule for what it observes, not for what you fear.
+> How to write alert rules that the security team can trust.
+
+## In plain words
+
+Microsoft Sentinel collects logs and runs rules. When a rule finds something, it creates an alert for the security team. A bad rule creates hundreds of alerts, and the team stops reading them. This page has four rules, a real example of a rule that produced far too many alerts, and a checklist for writing better ones.
+
+<img src="../visuals/05-noisy-rule.png" alt="One event can create up to 168 alerts" width="560">
 
 ## Rules
 

@@ -1,6 +1,22 @@
 # Cost optimization without blind spots
 
-> Cheap logs that cannot alert are the most expensive logs you own.
+> How to lower the log bill without switching off your own alerts.
+
+## In plain words
+
+Sentinel charges for the data it receives. The quick way to save money is to move large logs to cheaper storage. The danger is that alert rules cannot read some cheaper storage, so an alert can stop working without any error. This guide shows how to find the expensive data, check what depends on it, and reduce it safely.
+
+<details>
+<summary><b>Words used on this page</b></summary>
+
+| Word | Meaning |
+|---|---|
+| NTLM | Old Windows sign-in method that attackers can misuse |
+| Kerberos | The newer and preferred Windows sign-in method |
+| Data lake | Cheaper storage in Sentinel. Alert rules cannot use it |
+| Analytics tier | The normal Sentinel storage that alert rules can use |
+
+</details>
 
 ## Order of work
 

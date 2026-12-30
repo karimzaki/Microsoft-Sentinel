@@ -1,8 +1,8 @@
 # Microsoft Sentinel: fewer alerts, better questions, lower bill
 
-> Every noisy rule was once a good idea that nobody measured.
+> Collect the right logs, get useful alerts, and control the cost.
 
-A detection has a cost: ingestion, analyst time and trust. I treat rules like production code. Each has an owner, a test and a reason to exist. This repository holds the rules, the cost method and the wizard mistakes that taught me the most.
+Microsoft Sentinel collects security logs and creates alerts. It becomes a problem when it creates too many alerts, costs too much, or stops receiving data without anybody noticing. This repository has rules, queries and guides for these three problems.
 
 ## Start here
 

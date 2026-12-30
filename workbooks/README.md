@@ -1,6 +1,10 @@
 # Ingestion and silence workbook
 
-> Two charts the SOC lead can read in one minute.
+> A small dashboard for log volume and missing logs.
+
+## In plain words
+
+A workbook is a dashboard inside Microsoft Sentinel. This one has two views: how much data arrives each day, and which log sources have gone quiet.
 
 [ingestion-and-silence.workbook.json](ingestion-and-silence.workbook.json) shows billable volume by day and the last data time for each table.
 

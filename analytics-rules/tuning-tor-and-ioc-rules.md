@@ -1,37 +1,63 @@
-# Tuning story: Tor and IOC rules
+# How we repaired an alert rule that nobody trusted
 
-> A blocked attempt is a statistic. An accepted password is an incident.
+> A rule alerted on every contact with a suspicious internet address, even when the contact had already been blocked. This page shows what we changed.
 
-## Before
+## In plain words
 
-One rule joined Tor lists, IOC lists and several log tables. It alerted on every contact, including failed sign-ins and blocked connections. Analysts closed it by habit.
+Security companies publish lists of bad internet addresses. A common idea is to compare these lists with your sign-in logs and create an alert for every match.
 
-## What changed
+The problem: attackers try to sign in to every company, all day. Most attempts fail or are blocked. If each failed attempt creates an alert, the team receives alerts that need no action. After some weeks they close them without reading, and then a real one is missed.
 
-| Change | Reason |
+<details>
+<summary><b>Words used on this page</b></summary>
+
+| Word | Meaning |
 |---|---|
-| Kept only sign-ins that succeeded or stopped at MFA | Those show a working password |
-| Removed duplicate and retired table branches | Two branches described the same event |
-| Split one rule into sign-in and endpoint questions | Different owner, different response |
-| Renamed it to the observed behavior | The title now tells the analyst what to check |
-| Replaced imported Tor lists with the risk detection | Exit addresses change faster than a list |
-| Moved stale indicators to a watchlist for hunting | Old addresses belong to someone else now |
+| MFA | Multifactor authentication: a second proof besides the password |
+| Tor | A network that hides where a user comes from |
 
-## What I block and what I hunt
+</details>
 
-| Signal | Block | Hunt |
+## What was wrong with the rule
+
+| Problem | Example |
+|---|---|
+| It alerted on **failed** sign-ins | An address from the list tried a wrong password. Nothing happened, but an alert was created. |
+| The same event was counted twice | Two parts of the query read the same information |
+| The name was misleading | The rule was named after a famous software weakness. The query only compared addresses with a list. |
+| The address list was old | An address used by an attacker last year may belong to a normal company today |
+
+## The question that fixed it
+
+We asked: **"What must be true before an analyst needs to act?"**
+
+The answer: the attacker had the **correct password**. This is true in two cases: the sign-in succeeded, or the password was right and only MFA stopped it. Everything else is background noise.
+
+## What we changed
+
+1. The rule now alerts only when the password was correct.
+2. The duplicate parts were removed.
+3. One large rule became two: one for sign-ins, one for computers. Different people handle them.
+4. The new name says what the rule sees, for example *Successful sign-in from an anonymous network*.
+5. For Tor and similar networks, we use Microsoft's own risk detection. Microsoft keeps that list up to date.
+6. Old addresses moved to a search list. An analyst can use it in an investigation, but it creates no alerts.
+
+The new rules are [anonymous-network-successful-signin](anonymous-network-successful-signin.kql) and [ioc-ip-successful-signin](ioc-ip-successful-signin.kql).
+
+## Block it, or only search for it?
+
+| What you know | Block it? | Search for it in an investigation? |
 |---|---|---|
-| Confirmed malicious file hash | Yes | Yes |
-| Fresh command and control domain | Yes | Yes |
-| Single IP address from an old report | No | Yes |
-| Country | Conditional Access noise filter | Yes |
-| Tor and anonymous proxy | Sign-in risk policy | Yes |
+| A file that is confirmed as malware | Yes | Yes |
+| A new address or domain that controls malware | Yes | Yes |
+| One address from an old report | No | Yes |
+| Tor or an anonymous proxy | Yes, with the sign-in risk rule | Yes |
 
-If you add IP indicators to Defender for Endpoint, give every indicator an expiry date and an owner. The noise from old indicators appears months later, when nobody remembers why they were added.
+If you block addresses in Defender for Endpoint, give each entry an **end date** and an **owner**. Otherwise, after a few months, it blocks something normal and nobody knows why it was added.
 
-## Network view and identity view are different
+## Your firewall cannot see everything
 
-A network gateway can see a company device going **to** Tor. It does not see an attacker coming **from** Tor to your tenant. Use Entra ID Protection for the second, and Defender for Endpoint for Tor processes on devices.
+A firewall in the office can see an office computer that connects **to** Tor. It cannot see an attacker at home who connects **from** Tor directly to Microsoft 365. For the attacker you need Entra ID Protection.
 
 ## Framework alignment
 
