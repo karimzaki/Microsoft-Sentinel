@@ -2,6 +2,13 @@
 
 Microsoft Sentinel collects security logs and creates alerts. It becomes a problem when it creates too many alerts, costs too much, or stops receiving data without anybody noticing. This repository has rules, queries and guides for these three problems.
 
+## Portfolio and publishing
+
+- [Project and concept showcase](portfolio/README.md) — curated project briefs, WordPress article outlines and LinkedIn descriptions.
+- [Master portfolio catalog](https://github.com/karimzaki/Security-Architecture/blob/main/portfolio/catalog.md) — cross-repository project index and publication workflow.
+
+Technical resources remain the source of truth. Portfolio entries are drafts for review, not claims of public release or production validation.
+
 ## Where to start
 
 1. Read [rule engineering](analytics-rules/README.md) before writing a rule.
