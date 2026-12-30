@@ -1,0 +1,21 @@
+# Design record for ioc-ip-successful-signin.kql. Copy values into the rule wizard; this is not a deployment template.
+name: Threat intelligence IP matched a successful sign-in
+status: draft
+severity: High
+queryFrequency: PT1H
+queryPeriod: P14D
+triggerOperator: gt
+triggerThreshold: 0
+eventGrouping: AlertPerResult
+suppressionEnabled: false
+tactics: [InitialAccess]
+techniques: [T1078]
+entityMappings:
+  - entity: Account
+    identifier: FullName
+    column: UserPrincipalName
+  - entity: IP
+    identifier: Address
+    column: IPAddress
+owner: <DETECTION_OWNER>
+reviewDate: <REVIEW_DATE>

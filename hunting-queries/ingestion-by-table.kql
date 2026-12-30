@@ -1,0 +1,11 @@
+// ingestion-by-table | Sentinel | Usage
+// Purpose: Ranks billable volume by table and shows week-on-week change.
+// Note: Quantity is in MB. Prices differ by region and plan, so the query shows volume only.
+Usage
+| where TimeGenerated > ago(14d) and IsBillable == true
+// Compare the last seven days with the seven days before.
+| extend Period = iff(TimeGenerated > ago(7d), "ThisWeek", "LastWeek")
+| summarize ThisWeekGB=round(sumif(Quantity, Period == "ThisWeek") / 1024, 2), LastWeekGB=round(sumif(Quantity, Period == "LastWeek") / 1024, 2) by DataType
+// A new table has no last week, so the change stays empty.
+| extend ChangePercent = iff(LastWeekGB > 0, round(100.0 * (ThisWeekGB - LastWeekGB) / LastWeekGB, 0), real(null))
+| order by ThisWeekGB desc

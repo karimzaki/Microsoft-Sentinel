@@ -1,0 +1,28 @@
+// case-task-assigned | Sentinel | SecurityCaseEvent
+// Purpose: Raises an event when a case task gets a new owner, so a playbook can notify that person.
+// Note: Create events carry arrays; update events can carry a single string. The query handles both.
+// Note: The 14-day lookback is needed to find the task title. Only events from the last five minutes alert.
+// Note: Self-assignment and finished tasks are skipped. Confirm property and status values in your tenant.
+let Tasks = SecurityCaseEvent
+    | where TimeGenerated > ago(14d) and EntityType == "CaseTask" and IsDeleted != true
+    // A new task writes all fields as lists. An update can write one field as text. These lines turn both into lists.
+    | extend Props = parse_json(tostring(PropertyNames)), Values = parse_json(tostring(NewValues))
+    | extend PropertyList = iff(gettype(Props) == "array", Props, pack_array(tostring(PropertyNames)))
+    | extend ValueList = iff(gettype(Values) == "array", Values, pack_array(tostring(NewValues)))
+    // Read both lists together, so each field stays with its value.
+    | mv-expand Property = PropertyList to typeof(string), Value = ValueList to typeof(string)
+    | project TimeGenerated, EventTime, TaskId=EntityId, CaseId=ParentEntityId, ModifiedBy=tolower(ModifiedBy), Property, Value;
+// The assignment event does not contain the title. Take the latest one from the history.
+let Title = Tasks | where Property =~ "title" | summarize arg_max(EventTime, Value) by TaskId | project TaskId, TaskTitle=Value;
+let Status = Tasks | where Property =~ "status" | summarize arg_max(EventTime, Value) by TaskId | project TaskId, TaskStatus=Value;
+Tasks
+// Only assignments since the last run.
+| where TimeGenerated > ago(5m) and Property =~ "assignedTo" and isnotempty(Value)
+| extend AssignedTo = tolower(Value)
+// Nobody needs an email for a task they gave to themselves.
+| where AssignedTo != ModifiedBy
+| summarize arg_max(EventTime, AssignedTo, ModifiedBy, CaseId) by TaskId
+| join kind=leftouter Title on TaskId
+| join kind=leftouter Status on TaskId
+| where TaskStatus !in~ ("Completed","Closed")
+| project EventTime, CaseId, TaskId, TaskTitle, TaskStatus, AssignedTo, ModifiedBy

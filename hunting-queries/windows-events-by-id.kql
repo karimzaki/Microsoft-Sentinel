@@ -1,0 +1,8 @@
+// windows-events-by-id | Sentinel | SecurityEvent
+// Purpose: Shows which Windows event IDs create the volume, and on which servers.
+// Note: Compare the top IDs with your rules. High volume without a rule is a filter candidate.
+SecurityEvent
+| where TimeGenerated > ago(1d)
+// _BilledSize is the billed size of each record in bytes.
+| summarize Events=count(), SizeMB=round(sum(_BilledSize) / 1048576.0, 1), Servers=dcount(Computer), SampleServers=make_set(Computer,5) by EventID, Activity
+| order by SizeMB desc

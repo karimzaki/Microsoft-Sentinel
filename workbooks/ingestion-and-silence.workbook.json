@@ -1,0 +1,45 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "name": "intro",
+      "content": {
+        "json": "## Ingestion and silence\nWhich tables cost the most, how they change, and which stopped."
+      }
+    },
+    {
+      "type": 3,
+      "name": "volume",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Usage | where TimeGenerated > ago(7d) and IsBillable == true | summarize GB=sum(Quantity)/1024 by DataType, bin(TimeGenerated, 1d)",
+        "size": 0,
+        "title": "Billable volume by table and day (GB)",
+        "timeContext": {
+          "durationMs": 604800000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "silence",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Usage | where TimeGenerated > ago(7d) | summarize LastData=max(EndTime), GB=round(sum(Quantity)/1024,2) by DataType | extend SilentHours=datetime_diff('hour', now(), LastData) | order by SilentHours desc",
+        "size": 0,
+        "title": "Last data by table",
+        "timeContext": {
+          "durationMs": 604800000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table"
+      }
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

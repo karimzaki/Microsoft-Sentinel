@@ -1,20 +1,42 @@
 # Microsoft Sentinel
 
-Private Microsoft security engineering knowledge repository for reusable, sanitized resources.
+Microsoft Sentinel collects security logs and creates alerts. It becomes a problem when it creates too many alerts, costs too much, or stops receiving data without anybody noticing. This repository has rules, queries and guides for these three problems.
 
-## Repository structure
+## Where to start
 
-| Directory | Purpose |
+1. Read [rule engineering](analytics-rules/README.md) before writing a rule.
+2. Check [cost and coverage](cost-optimization/README.md) before changing a table tier.
+3. Run the [health queries](hunting-queries/README.md) weekly.
+4. Import the [ingestion workbook](workbooks/README.md).
+
+## Contents
+
+| Area | What is there |
 |---|---|
-| [analytics-rules/](analytics-rules/) | Scheduled detection rules with metadata and entity mappings |
-| [hunting-queries/](hunting-queries/) | KQL hunting queries for investigation |
-| [workbooks/](workbooks/) | Sanitized workbook templates |
-| [cost-optimization/](cost-optimization/) | Ingestion assessments and cost optimization queries |
+| [Analytics rules](analytics-rules/README.md) | Four rules with design records, plus the wizard traps |
+| [Rule tuning story](analytics-rules/tuning-tor-and-ioc-rules.md) | How a Tor and IOC rule was repaired |
+| [Cost optimization](cost-optimization/README.md) | Cut volume without cutting detection |
+| [Health and coverage KQL](hunting-queries/README.md) | Five operational queries |
+| [Workbook](workbooks/README.md) | Ingestion and silence view |
 
-## Contribution and security standards
+## Before you use it
 
-- Never commit credentials, secrets, personal data, customer names or live tenant identifiers.
-- Use sanitized samples and document prerequisites, permissions, supported versions and expected results.
-- Test changes in a non-production environment; document validation, exceptions and rollback where applicable.
-- Review changes and verify product guidance against [Microsoft Learn](https://learn.microsoft.com/azure/sentinel/).
-- Treat examples as draft until tested and approved for deployment.
+Replace the values in `<ANGLE_BRACKETS>` with your own and try everything in a test environment first. The queries are checked with Microsoft's KQL parser and the scripts with the PowerShell parser (December 2026), but they have not been run in your tenant.
+
+The cases come from real work. Names, addresses, dates and other details that could identify an organization are removed. I also check designs against the Well-Architected Framework, the Cloud Adoption Framework, Zero Trust and the Microsoft cloud security benchmark; [Security-Architecture](https://github.com/karimzaki/Security-Architecture) explains how.
+
+## My other repositories
+
+| Repository | Subject |
+|---|---|
+| [isoc](https://github.com/karimzaki/isoc) | SOC runbooks, hunting and anonymized cases |
+| [Microsoft-Entra-ID](https://github.com/karimzaki/Microsoft-Entra-ID) | Identity, Conditional Access and privileged roles |
+| [Microsoft-Intune](https://github.com/karimzaki/Microsoft-Intune) | Device hardening, remediations and BYOD |
+| [Active-Directory](https://github.com/karimzaki/Active-Directory) | AD hardening and domain controller modernization |
+| [Microsoft-Defender-XDR](https://github.com/karimzaki/Microsoft-Defender-XDR) | Exposure, custom detections and XDR operations |
+| [Microsoft-Purview](https://github.com/karimzaki/Microsoft-Purview) | Labels, DLP and Endpoint DLP |
+| [exchangeonline](https://github.com/karimzaki/exchangeonline) | Mail security and migrations |
+| [Security-Automation](https://github.com/karimzaki/Security-Automation) | Safe automation patterns and scripts |
+| [Security-Architecture](https://github.com/karimzaki/Security-Architecture) | Framework model, decisions and field lessons |
+
+Karim Zaki, Microsoft security architect. These are my own views. Corrections are welcome: open an issue.

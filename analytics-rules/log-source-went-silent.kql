@@ -1,0 +1,23 @@
+// log-source-went-silent | Sentinel | Usage
+// Purpose: Alerts when a table that normally sends data has been silent for its own expected gap.
+// Note: Usage is written with a delay. Set the gap from your own history.
+// Note: The expected list matters: a table that never arrived cannot alert on itself.
+// The tables you depend on, and how many hours of silence is normal for each one.
+let Expected = datatable(DataType:string, MaxSilenceHours:int)
+[
+    "SigninLogs", 3,
+    "AuditLogs", 12,
+    "SecurityEvent", 2,
+    "AADNonInteractiveUserSignInLogs", 3
+];
+Expected
+// Left outer join: a table with no data at all must stay in the result.
+| join kind=leftouter (
+    Usage
+    | where TimeGenerated > ago(8d)
+    | summarize LastData=max(EndTime), Last7DaysMB=round(sum(Quantity), 1) by DataType
+) on DataType
+// 999 means nothing arrived in the last eight days.
+| extend SilentHours = iff(isnull(LastData), 999, datetime_diff("hour", now(), LastData))
+| where SilentHours > MaxSilenceHours
+| project DataType, LastData, SilentHours, MaxSilenceHours, Last7DaysMB

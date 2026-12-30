@@ -1,0 +1,9 @@
+// ingestion-delay | Sentinel | SigninLogs, AuditLogs, SecurityEvent
+// Purpose: Measures how late data arrives, to set the rule period correctly.
+// Note: Set the rule period to frequency plus the 95th percentile delay.
+// Delay is the time between the event and its arrival in the workspace. Add your own tables in the same way.
+union withsource=TableName isfuzzy=true
+    (SigninLogs | where TimeGenerated > ago(1d) | extend DelayMinutes = datetime_diff("minute", ingestion_time(), TimeGenerated) | project DelayMinutes),
+    (AuditLogs | where TimeGenerated > ago(1d) | extend DelayMinutes = datetime_diff("minute", ingestion_time(), TimeGenerated) | project DelayMinutes),
+    (SecurityEvent | where TimeGenerated > ago(1d) | extend DelayMinutes = datetime_diff("minute", ingestion_time(), TimeGenerated) | project DelayMinutes)
+| summarize Records=count(), Median=percentile(DelayMinutes, 50), P95=percentile(DelayMinutes, 95), Maximum=max(DelayMinutes) by TableName
