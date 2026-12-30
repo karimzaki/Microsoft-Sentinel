@@ -46,9 +46,11 @@ Collect what your rules use. This starter set is for domain controllers, in [dcr
 | Account and group change | 4720, 4722, 4724, 4726, 4728, 4732, 4738, 4740, 4756 |
 | Tampering and persistence | 1102, 4697, 4698, 4719 |
 
-### The 4662 decision
+### Filter noisy events, do not drop them
 
-Event 4662 (directory object access) can dominate volume, so it was removed from one design. That has a price: a Sentinel query for DCSync based on 4662 then returns nothing. Accept it only if Defender for Identity covers that attack, or collect 4662 filtered to the replication rights. Write the decision down, because an empty result looks like good news.
+Some events are noisy and still useful. Event 4662 (directory object access) is a good example: most of it is normal traffic, but a small part can show an attempt to copy password data from a domain controller (DCSync).
+
+Keep that small part. Collect 4662 only when it contains the directory replication rights, and let Defender for Identity watch the same attack where its sensor is installed. The same idea works for any noisy event: find the part that a rule needs, and filter out the rest.
 
 ### Check predefined sets
 

@@ -1,4 +1,4 @@
-# How we repaired an alert rule that nobody trusted
+# How to repair an IP address rule that nobody trusts
 
 Security companies publish lists of bad internet addresses. A common idea is to compare these lists with your sign-in logs and create an alert for every match.
 
@@ -14,31 +14,31 @@ The problem: attackers try to sign in to every company, all day. Most attempts f
 
 </details>
 
-## What was wrong with the rule
+## What usually goes wrong
 
 | Problem | Example |
 |---|---|
-| It alerted on failed sign-ins | An address from the list tried a wrong password. Nothing happened, but an alert was created. |
-| The same event was counted twice | Two parts of the query read the same information |
-| The name was misleading | The rule was named after a famous software weakness. The query only compared addresses with a list. |
-| The address list was old | An address used by an attacker last year may belong to a normal company today |
+| It alerts on failed sign-ins | An address from the list tries a wrong password. Nothing happens, but an alert is created. |
+| The same event is counted twice | Two parts of the query read the same information |
+| The name is misleading | The rule is named after a famous software weakness. The query only compares addresses with a list. |
+| The address list is old | An address used by an attacker last year may belong to a normal company today |
 
-## The question that fixed it
+## Start with one question
 
-We asked: **"What must be true before an analyst needs to act?"**
+Ask: **"What must be true before an analyst needs to act?"**
 
 The answer: the attacker had the correct password. This is true in two cases: the sign-in succeeded, or the password was right and only MFA stopped it. Everything else is background noise.
 
-## What we changed
+## What to change
 
-1. The rule now alerts only when the password was correct.
-2. The duplicate parts were removed.
-3. One large rule became two: one for sign-ins, one for computers. Different people handle them.
-4. The new name says what the rule sees, for example *Successful sign-in from an anonymous network*.
-5. For Tor and similar networks, we use Microsoft's own risk detection. Microsoft keeps that list up to date.
-6. Old addresses moved to a search list. An analyst can use it in an investigation, but it creates no alerts.
+1. Alert only when the password was correct.
+2. Remove the duplicate parts.
+3. Split one large rule into two: one for sign-ins, one for computers. Different people handle them.
+4. Use a name that says what the rule sees, for example *Successful sign-in from an anonymous network*.
+5. For Tor and similar networks, use Microsoft's own risk detection. Microsoft keeps that list up to date.
+6. Move old addresses to a search list. An analyst can use it in an investigation, but it creates no alerts.
 
-The new rules are [anonymous-network-successful-signin](anonymous-network-successful-signin.kql) and [ioc-ip-successful-signin](ioc-ip-successful-signin.kql).
+Two ready rules: [anonymous-network-successful-signin](anonymous-network-successful-signin.kql) and [ioc-ip-successful-signin](ioc-ip-successful-signin.kql).
 
 ## Block it, or only search for it?
 

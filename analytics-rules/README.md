@@ -1,6 +1,6 @@
 # Rule engineering
 
-Microsoft Sentinel collects logs and runs rules. When a rule finds something, it creates an alert for the security team. A bad rule creates hundreds of alerts, and the team stops reading them. This page has four rules, a real example of a rule that produced far too many alerts, and a checklist for writing better ones.
+Microsoft Sentinel collects logs and runs rules. When a rule finds something, it creates an alert for the security team. A bad rule creates hundreds of alerts, and the team stops reading them. This page has four rules, an example of a rule that produces far too many alerts, and a checklist for writing better ones.
 
 <img src="../visuals/05-noisy-rule.png" alt="One event can create up to 168 alerts" width="560">
 
@@ -15,15 +15,15 @@ Microsoft Sentinel collects logs and runs rules. When a rule finds something, it
 
 Failed-logon and remote access tool detections live in [isoc](https://github.com/karimzaki/isoc) beside their runbooks.
 
-## Case: the brute force rule that attacked the SOC
+## Why one rule creates too many incidents
 
-A custom rule created far more incidents than attacks. Three causes were found, and none was the attacker.
+A rule for password attacks can create far more incidents than there are attacks. Check these three causes before you change the threshold.
 
 | Cause | Effect | Fix |
 |---|---|---|
-| The same alert already arrived through the Defender connector | Every event counted twice | Disable the custom copy, or alert only on what the connector lacks |
-| Seven-day lookback with a one-hour frequency | One event could alert up to 168 times | Limit to new records with `ingestion_time()` |
-| `DisplayName` mapped as the entity | Incidents did not group | Parse the entity and map a strong identifier |
+| The same alert already arrives through the Defender connector | Every event counts twice | Disable the custom copy, or alert only on what the connector lacks |
+| Seven-day lookback with a one-hour frequency | One event can alert up to 168 times | Limit to new records with `ingestion_time()` |
+| `DisplayName` mapped as the entity | Incidents do not group | Parse the entity and map a strong identifier |
 
 ## Wizard traps
 
