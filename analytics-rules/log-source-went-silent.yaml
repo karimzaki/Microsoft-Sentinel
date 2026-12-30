@@ -1,0 +1,15 @@
+# Design record for log-source-went-silent.kql. Copy values into the rule wizard; this is not a deployment template.
+name: A log source stopped sending data
+status: draft
+severity: High
+queryFrequency: PT1H
+queryPeriod: P8D
+triggerOperator: gt
+triggerThreshold: 0
+eventGrouping: AlertPerResult
+suppressionEnabled: false
+tactics: [DefenseEvasion]
+techniques: [T1562]
+entityMappings:
+owner: <DETECTION_OWNER>
+reviewDate: <REVIEW_DATE>

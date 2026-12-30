@@ -1,0 +1,18 @@
+// ioc-ip-successful-signin | Sentinel | ThreatIntelIndicators, SigninLogs
+// Purpose: Matches active IP indicators to sign-ins where the password was accepted.
+// Note: Failed sign-ins from a bad address are normal internet noise, so they are excluded.
+// Note: Query period is 14 days only for the indicator table. Sign-ins are limited to new records.
+// Status: parser-checked, not run on live telemetry.
+let Indicators = ThreatIntelIndicators
+    | where TimeGenerated > ago(14d)
+    | summarize arg_max(TimeGenerated, *) by Id
+    | where IsActive == true and Revoked != true and IsDeleted != true
+    | where isnull(ValidUntil) or ValidUntil > now()
+    | where ObservableKey in ("ipv4-addr:value","ipv6-addr:value") and Confidence >= 70
+    | project IndicatorIP=ObservableValue, IndicatorId=Id, Confidence, IndicatorTags=Tags, ValidUntil;
+SigninLogs
+| where TimeGenerated > ago(2h) and ingestion_time() > ago(1h)
+| where ResultType in ("0","50074","50076","50079","50158")
+| join kind=inner Indicators on $left.IPAddress == $right.IndicatorIP
+| summarize Attempts=count(), Results=make_set(ResultType,5), Apps=make_set(AppDisplayName,10), IndicatorIds=make_set(IndicatorId,5), MaxConfidence=max(Confidence), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated) by UserPrincipalName, IPAddress
+| extend ResultText = strcat_array(Results, "; "), IndicatorText = strcat_array(IndicatorIds, "; ")

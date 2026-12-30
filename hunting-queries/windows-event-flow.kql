@@ -1,0 +1,16 @@
+// windows-event-flow | Sentinel | SecurityEvent
+// Purpose: Proves that each server still sends each expected event after a collection rule change.
+// Note: Replace the list with the IDs in your rule. A missing ID can also mean the audit policy is off.
+// Status: parser-checked, not run on live telemetry.
+let ExpectedIds = dynamic([4624,4625,4648,4672,4768,4769,4771,4776]);
+let Servers = SecurityEvent | where TimeGenerated > ago(7d) | distinct Computer;
+Servers
+| extend EventID = ExpectedIds
+| mv-expand EventID to typeof(int)
+| join kind=leftouter (
+    SecurityEvent
+    | where TimeGenerated > ago(1d) and EventID in (ExpectedIds)
+    | summarize Events=count(), LastSeen=max(TimeGenerated) by Computer, EventID
+) on Computer, EventID
+| project Computer, EventID, Events=coalesce(Events, 0), LastSeen, Status=iff(isnull(LastSeen), "MISSING", "OK")
+| order by Status asc, Computer asc, EventID asc

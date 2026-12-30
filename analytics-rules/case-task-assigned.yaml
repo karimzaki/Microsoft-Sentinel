@@ -1,0 +1,18 @@
+# Design record for case-task-assigned.kql. Copy values into the rule wizard; this is not a deployment template.
+name: A security case task was assigned
+status: draft
+severity: Informational
+queryFrequency: PT5M
+queryPeriod: P14D
+triggerOperator: gt
+triggerThreshold: 0
+eventGrouping: AlertPerResult
+suppressionEnabled: false
+tactics: []
+techniques: []
+entityMappings:
+  - entity: Account
+    identifier: FullName
+    column: AssignedTo
+owner: <DETECTION_OWNER>
+reviewDate: <REVIEW_DATE>

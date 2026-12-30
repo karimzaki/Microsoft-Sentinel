@@ -1,0 +1,11 @@
+// indicator-quality | Sentinel | ThreatIntelIndicators
+// Purpose: Reviews indicator age, expiry and confidence by source before they create noise.
+// Note: An indicator without an expiry date is a future false positive.
+// Status: parser-checked, not run on live telemetry.
+ThreatIntelIndicators
+| where TimeGenerated > ago(30d)
+| summarize arg_max(TimeGenerated, *) by Id
+| where IsDeleted != true
+| extend AgeDays = datetime_diff("day", now(), Created)
+| summarize Indicators=count(), Active=countif(IsActive == true), NoExpiry=countif(isnull(ValidUntil)), OlderThan90Days=countif(AgeDays > 90), LowConfidence=countif(Confidence < 50) by SourceSystem, ObservableKey
+| order by Indicators desc
